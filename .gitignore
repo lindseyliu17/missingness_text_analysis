@@ -1,0 +1,10 @@
+# Comment text and anything derived from it at the comment level stays local
+data/
+.venv/
+__pycache__/
+.DS_Store
+.Rhistory
+.Rproj.user/
+
+# Uncompressed replication files (the .csv.gz copies are kept)
+results/*_replications.csv
