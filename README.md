@@ -1,16 +1,16 @@
 # Missing comments and text-derived estimates
 
-A simulation study of what happens to summaries of open-ended comments when many respondents skip the comment box, and whether the closed-ended ratings that everyone gave can correct them.
+A simulation study of what happens to summaries of open-ended comments when respondents skip the comment box, and whether the ratings that every respondent gave can correct them.
 
 ## Motivation
 
-Course evaluations, employee surveys, and customer feedback forms usually pair closed-ended ratings with an optional comment box, and many respondents leave it blank. Summaries of the comments, such as "average sentiment is positive" or "a third of comments mention workload," describe only the people who chose to write. If writing a comment is related to how someone feels or what they have to say, those summaries are biased.
+Course evaluations, organizational surveys, and customer feedback forms usually pair rating questions with an optional comment box, and many respondents leave the box blank. If the decision to write a comment is related to how respondents perceive their experience or to what they want to say, summaries of the written comments, such as "overall sentiment is positive," can be biased.
 
-This project treats a skipped comment as missing data. The text-derived quantities are the outcomes, and the ratings every respondent gave are the information available to correct for the missing comments. Natural language processing serves as the measurement layer: it turns each comment into the numbers that are summarized.
+This project treats a skipped comment as missing data. I derive three outcomes from the comments: (1) mean tone, (2) the share of comments that mention the course workload, and (3) how tone changes with the difficulty rating. I then use the ratings that every respondent gave to correct for the missing comments, while the simulation controls how many comments are missing and why. The design combines natural language processing, which turns each comment into numbers, with a missing-data framework, so that I can evaluate how much bias different amounts and kinds of missing comments introduce and how far the ratings can recover the three outcomes.
 
 ## Data
 
-The population is the public sample of the RateMyProfessor data set (He, 2020): 20,000 student posts, each with a 1–5 quality rating, a 1–5 difficulty rating, and a comment. After removing posts without both ratings and the 970 posts with no comment, 19,025 commented posts from 1,415 professors remain. Posts are clustered within professors (up to 20 per professor), and 39% of the variance in quality ratings lies between professors.
+The project uses a public sample of the RateMyProfessor data set (He, 2020): 20,000 student posts, each with a 1–5 quality rating, a 1–5 difficulty rating, and a comment. I excluded posts missing either rating and the 970 posts without a comment, which left an analytic sample of 19,025 commented posts from 1,415 professors. Posts are clustered within professors (up to 20 per professor), and 39% of the variance in quality ratings lies between professors.
 
 ## Measuring the comments
 
@@ -79,7 +79,7 @@ Three in four flagged comments discuss workload, and the measure catches about 6
 
 3. **Correcting the bias is not enough; the intervals also have to reflect that students rate the same professors.** Posts about the same professor resemble each other, so 2,000 posts from 150 professors carry less information than 2,000 independent posts. Where the corrections are unbiased, intervals that treat posts as independent are too narrow: for mean tone, naive intervals from the doubly robust estimator and imputation contained the population value only 67–80% of the time, and naive weighting intervals 70–94%. The cluster bootstrap and cluster-aware imputation restored coverage to .94–.97, with intervals up to twice as wide. The gap is smaller for the workload share and the slope, which vary less between professors.
 
-Two further patterns: the doubly robust estimator gave narrower intervals than weighting for the slope at 80% missing (0.10 against 0.12), and imputation overstated the workload share slightly as more comments were missing (by 0.8 points at 50% and 2.3 at 80%), which kept its coverage near .89. All tables are in [`results/`](results).
+In addition, the doubly robust estimator gave narrower intervals than weighting for the slope at 80% missing (0.10 against 0.12), and imputation overstated the workload share slightly as more comments were missing (by 0.8 points at 50% and 2.3 at 80%), which kept its coverage near .89. All tables are in [`results/`](results).
 
 ## Real comment skipping
 
@@ -87,14 +87,14 @@ From 2002 to 2008, RateMyProfessor allowed ratings without a comment (from 2009 
 
 ## Takeaways
 
-- Closed-ended ratings can rescue comment summaries only when they capture why people skip the comment box. Overall sentiment is largely recoverable from an overall rating; what people write about generally is not, unless the survey also asks a closed-ended question on that topic.
+- Available ratings can rescue comment summaries only when they capture *why* people skip the comment box. Overall sentiment is largely recoverable from an overall rating; what people write about generally is not, unless the survey also asks a rating question on that topic.
 - Because people with something to say are plausibly the ones who write, topic prevalence in open-ended feedback deserves the most caution, and sensitivity analyses for missingness that depends on content are worth reporting.
 - Respondents nested within instructors, managers, or teams need cluster-aware intervals; correcting the bias with weights or imputation does not fix the uncertainty.
 
 ## Limitations
 
 - The workload measure misses about 40% of comments that discuss workload, so the results describe comments the measure flags rather than workload talk in general.
-- The missingness mechanisms are simulated, with a fixed strength (1 SD = 1 log-odds); the real skipping pattern was weaker and in the opposite direction.
+- The missingness mechanisms are simulated, with a fixed strength (1 SD = 1 log-odds); the real skipping pattern was weaker and in the opposite direction, which is worth exploring further.
 - The cluster-aware imputation adds professor-level means to a single-level model rather than fitting a multilevel imputation model.
 - The data are a 20,000-post sample of a larger scrape, capped at 20 posts per professor, and RateMyProfessor users are not a random sample of students.
 

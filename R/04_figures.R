@@ -37,15 +37,19 @@ bias <- s %>% filter(method %in% names(point_methods)) %>%
          estimand = factor(ESTIMANDS[estimand], levels = ESTIMANDS),
          mechanism = factor(MECHS[mechanism], levels = MECHS),
          rate = 100 * rate)
-cols <- c("Commenters only" = "#8a8a8a", "Weighting (IPW)" = "#257de0",
-          "Doubly robust (AIPW)" = "#f47230", "Multiple imputation" = "#00b894")
-shapes <- c("Commenters only" = 15, "Weighting (IPW)" = 16, "Doubly robust (AIPW)" = 17, "Multiple imputation" = 18)
+# Grayscale: methods differ by shade, marker, and line type
+cols <- c("Commenters only" = "#a6a6a6", "Weighting (IPW)" = "#000000",
+          "Doubly robust (AIPW)" = "#4d4d4d", "Multiple imputation" = "#7a7a7a")
+shapes <- c("Commenters only" = 15, "Weighting (IPW)" = 16, "Doubly robust (AIPW)" = 2, "Multiple imputation" = 5)
+ltys <- c("Commenters only" = "solid", "Weighting (IPW)" = "solid",
+          "Doubly robust (AIPW)" = "dashed", "Multiple imputation" = "dotted")
 
-p_bias <- ggplot(bias, aes(rate, bias, colour = method, shape = method)) +
+p_bias <- ggplot(bias, aes(rate, bias, colour = method, shape = method, linetype = method)) +
   geom_hline(yintercept = 0, linetype = "dashed", colour = ZERO, linewidth = 0.4) +
-  geom_line(linewidth = 0.8) + geom_point(size = 2.6) +
+  geom_line(linewidth = 0.8) + geom_point(size = 2.6, stroke = 1) +
   facet_grid(estimand ~ mechanism, scales = "free_y") +
   scale_colour_manual(values = cols) + scale_shape_manual(values = shapes) +
+  scale_linetype_manual(values = ltys) +
   scale_x_continuous(breaks = c(30, 50, 80), labels = function(x) paste0(x, "%")) +
   labs(title = "Ratings correct the bias only when they capture why comments go missing",
        subtitle = "Bias by why comments are missing and the share of students who skip the comment (500 replications per condition)",
@@ -72,11 +76,11 @@ cov <- s %>% filter(mechanism == "MAR_rating") %>% inner_join(pairs, by = "metho
 
 p_cov <- ggplot(cov, aes(coverage, family)) +
   geom_vline(xintercept = 0.95, linetype = "dashed", colour = ZERO, linewidth = 0.4) +
-  geom_line(aes(group = family), colour = "#bdbdbd", linewidth = 0.8) +
-  geom_point(aes(colour = interval, shape = interval), size = 2.8) +
+  geom_line(aes(group = family), colour = "#cfcfcf", linewidth = 0.8) +
+  geom_point(aes(colour = interval, shape = interval), size = 2.8, stroke = 1) +
   facet_grid(estimand ~ rate) +
-  scale_colour_manual(values = c(Naive = "#8a8a8a", `Cluster-aware` = "#257de0")) +
-  scale_shape_manual(values = c(Naive = 15, `Cluster-aware` = 16)) +
+  scale_colour_manual(values = c(Naive = "#8c8c8c", `Cluster-aware` = "#000000")) +
+  scale_shape_manual(values = c(Naive = 0, `Cluster-aware` = 16)) +
   scale_x_continuous(limits = c(0.6, 1), breaks = c(0.6, 0.8, 0.95), labels = c(".60", ".80", ".95")) +
   labs(title = "Intervals that ignore professors are too narrow",
        subtitle = paste0("Coverage of 95% intervals when satisfied students skip the comment, a case the corrections fix.\n",
